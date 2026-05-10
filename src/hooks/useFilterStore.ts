@@ -1,8 +1,11 @@
 import * as React from 'react';
 import { create } from 'zustand';
 
-export type FilterValue = string | number | boolean | null | string[] | number[];
+export type FilterPrimitive = string | number | boolean | null;
+export type FilterValue = FilterPrimitive | FilterPrimitive[] | { [key: string]: FilterValue };
 export type FilterRecord = Record<string, FilterValue>;
+
+const EMPTY_FILTERS: FilterRecord = {};
 
 interface FilterStoreState {
 	pages: Record<string, FilterRecord>;
@@ -24,7 +27,7 @@ function normalizeRouteKey(routeKey: string) {
 	return routeKey.replace(/^\/+/, '').replace(/\/+$/, '') || 'root';
 }
 
-function storageKey(routeKey: string) {
+export function getFilterStorageKey(routeKey: string) {
 	return `filters:${normalizeRouteKey(routeKey)}`;
 }
 
@@ -73,19 +76,19 @@ export interface UseFilterStoreApi {
  */
 export function useFilterStore(routeKey: string): UseFilterStoreApi {
 	const key = normalizeRouteKey(routeKey);
-	const filters = useFilterStoreInternal((state) => state.pages[key] ?? {});
+	const filters = useFilterStoreInternal((state) => state.pages[key] ?? EMPTY_FILTERS);
 	const setPageFilters = useFilterStoreInternal((state) => state.setPageFilters);
 	const fingerprint = React.useMemo(() => createFilterFingerprint(filters), [filters]);
 
 	React.useEffect(() => {
 		if (typeof window === 'undefined') return;
-		const stored = window.sessionStorage.getItem(storageKey(key));
+		const stored = window.sessionStorage.getItem(getFilterStorageKey(key));
 		if (!stored) return;
 
 		try {
 			setPageFilters(key, JSON.parse(stored) as FilterRecord);
 		} catch {
-			window.sessionStorage.removeItem(storageKey(key));
+			window.sessionStorage.removeItem(getFilterStorageKey(key));
 		}
 	}, [key, setPageFilters]);
 
@@ -93,7 +96,7 @@ export function useFilterStore(routeKey: string): UseFilterStoreApi {
 		(nextFilters: FilterRecord) => {
 			setPageFilters(key, nextFilters);
 			if (typeof window !== 'undefined') {
-				window.sessionStorage.setItem(storageKey(key), JSON.stringify(nextFilters));
+				window.sessionStorage.setItem(getFilterStorageKey(key), JSON.stringify(nextFilters));
 			}
 			syncFingerprintToUrl(nextFilters);
 		},
@@ -110,7 +113,7 @@ export function useFilterStore(routeKey: string): UseFilterStoreApi {
 	const resetFilters = React.useCallback(() => {
 		persist({});
 		if (typeof window !== 'undefined') {
-			window.sessionStorage.removeItem(storageKey(key));
+			window.sessionStorage.removeItem(getFilterStorageKey(key));
 		}
 	}, [key, persist]);
 

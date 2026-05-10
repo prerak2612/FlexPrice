@@ -25,6 +25,8 @@ const supabaseUrl = isSelfHosted ? '' : import.meta.env.VITE_SUPABASE_URL || '';
 const supabaseKey = isSelfHosted ? '' : import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 const shouldUseMockClient = isSelfHosted || !supabaseUrl || !supabaseKey;
 
-const supabase = shouldUseMockClient ? (createMockClient() as any) : createClient(supabaseUrl, supabaseKey);
+const supabase = shouldUseMockClient
+	? (createMockClient() as unknown as ReturnType<typeof createClient>)
+	: createClient(supabaseUrl, supabaseKey);
 
 export default supabase;
