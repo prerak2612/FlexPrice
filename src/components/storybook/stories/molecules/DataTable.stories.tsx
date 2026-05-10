@@ -93,18 +93,49 @@ export const Variants: Story = {
 };
 
 export const VirtualizedTenThousandRows: Story = {
-	args: {
-		virtualized: true,
-		enablePagination: false,
-		height: 520,
-		estimateRowHeight: 58,
-		data: Array.from({ length: 10000 }, (_, index) => ({
+	render: (args) => {
+		const virtualRows: InvoiceRow[] = Array.from({ length: 10000 }, (_, index) => ({
 			id: `INV-${String(index + 1).padStart(5, '0')}`,
-			customer: `Customer ${index + 1}`,
+			customer: index % 9 === 0 ? `Customer ${index + 1} with expanded usage notes and plan details` : `Customer ${index + 1}`,
 			status: index % 7 === 0 ? 'overdue' : index % 5 === 0 ? 'draft' : 'paid',
 			amount: 500 + index * 3,
 			usage: 1000 + index * 17,
-		})),
+		}));
+		const virtualColumns: DataTableColumn<InvoiceRow>[] = [
+			{ id: 'id', header: 'Invoice', accessor: (row) => row.id, sortValue: (row) => row.id, width: '140px' },
+			{
+				id: 'customer',
+				header: 'Customer',
+				accessor: (row) => (
+					<div>
+						<div className='font-medium'>{row.customer}</div>
+						{row.id.endsWith('0') ? <div className='mt-1 text-xs text-muted-foreground'>Dynamic row height measured at runtime</div> : null}
+					</div>
+				),
+				sortValue: (row) => row.customer,
+			},
+			{
+				id: 'status',
+				header: 'Status',
+				accessor: (row) => <InvoiceStatusBadge status={row.status} />,
+				sortValue: (row) => row.status,
+				width: '160px',
+			},
+			{ id: 'usage', header: 'Usage', accessor: (row) => row.usage.toLocaleString(), sortValue: (row) => row.usage, width: '120px' },
+			{ id: 'amount', header: 'Amount', accessor: (row) => formatCurrency(row.amount), sortValue: (row) => row.amount, width: '130px' },
+		];
+
+		return (
+			<DataTable
+				{...args}
+				columns={virtualColumns}
+				data={virtualRows}
+				virtualized
+				enablePagination={false}
+				height={520}
+				estimateRowHeight={58}
+			/>
+		);
 	},
 };
 
