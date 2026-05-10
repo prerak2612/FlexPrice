@@ -105,89 +105,92 @@ export function DataTable<TData>({
 		));
 
 	return (
-		<div className='overflow-hidden rounded-[6px] border border-border bg-white shadow-sm'>
-			<div
-				className='grid border-b border-border bg-muted/40'
-				style={{ gridTemplateColumns: columns.map((column) => column.width ?? '1fr').join(' ') }}>
-				{columns.map((column) => {
-					const active = sort?.columnId === column.id;
-					const SortIcon = !active ? ChevronsUpDown : sort.direction === 'asc' ? ArrowUp : ArrowDown;
-					return (
-						<button
-							key={column.id}
-							type='button'
-							className={cn(
-								'flex h-10 items-center gap-2 px-4 text-left text-xs font-semibold uppercase tracking-normal text-muted-foreground',
-								column.sortValue && 'hover:text-foreground',
-							)}
-							onClick={() => handleSort(column)}
-							disabled={!column.sortValue}>
-							{column.header}
-							{column.sortValue ? <SortIcon className='h-3.5 w-3.5' aria-hidden='true' /> : null}
-						</button>
-					);
-				})}
-			</div>
-			{loading ? (
-				<LoadingState label='Loading rows' centered />
-			) : pagedData.length === 0 ? (
-				<div className='py-10 text-center text-sm text-muted-foreground'>{emptyMessage}</div>
-			) : virtualized ? (
-				<div ref={parentRef} className='overflow-auto' style={{ height }}>
-					<div className='relative w-full' style={{ height: virtualizer.getTotalSize() }}>
-						{visibleRows.map((virtualRow) => {
-							const row = pagedData[virtualRow.index];
-							return (
-								<div
-									key={rowKey(row, virtualRow.index)}
-									ref={virtualizer.measureElement}
-									data-index={virtualRow.index}
-									className='absolute left-0 grid w-full border-b border-border last:border-b-0'
-									style={{
-										gridTemplateColumns: columns.map((column) => column.width ?? '1fr').join(' '),
-										transform: `translateY(${virtualRow.start}px)`,
-									}}>
-									{renderCells(row)}
-								</div>
-							);
-						})}
-					</div>
+		<div className='overflow-x-auto rounded-[8px] border border-border bg-white shadow-sm'>
+			<div className='min-w-[720px]'>
+				<div
+					className='grid border-b border-border bg-muted/40'
+					style={{ gridTemplateColumns: columns.map((column) => column.width ?? '1fr').join(' ') }}>
+					{columns.map((column) => {
+						const active = sort?.columnId === column.id;
+						const SortIcon = !active ? ChevronsUpDown : sort.direction === 'asc' ? ArrowUp : ArrowDown;
+						return (
+							<button
+								key={column.id}
+								type='button'
+								className={cn(
+									'flex h-10 items-center gap-2 px-4 text-left text-xs font-semibold uppercase tracking-normal text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-inset',
+									column.sortValue && 'hover:text-foreground',
+								)}
+								onClick={() => handleSort(column)}
+								disabled={!column.sortValue}
+								aria-label={column.sortValue ? `${column.header} sort ${active ? sort.direction : 'inactive'}` : column.header}>
+								{column.header}
+								{column.sortValue ? <SortIcon className='h-3.5 w-3.5' aria-hidden='true' /> : null}
+							</button>
+						);
+					})}
 				</div>
-			) : (
-				<div>
-					{pagedData.map((row, index) => (
-						<div
-							key={rowKey(row, index)}
-							className='grid border-b border-border last:border-b-0'
-							style={{ gridTemplateColumns: columns.map((column) => column.width ?? '1fr').join(' ') }}>
-							{renderCells(row)}
+				{loading ? (
+					<LoadingState label='Loading rows' centered />
+				) : pagedData.length === 0 ? (
+					<div className='py-10 text-center text-sm text-muted-foreground'>{emptyMessage}</div>
+				) : virtualized ? (
+					<div ref={parentRef} className='overflow-auto scroll-smooth' style={{ height }}>
+						<div className='relative w-full' style={{ height: virtualizer.getTotalSize() }}>
+							{visibleRows.map((virtualRow) => {
+								const row = pagedData[virtualRow.index];
+								return (
+									<div
+										key={rowKey(row, virtualRow.index)}
+										ref={virtualizer.measureElement}
+										data-index={virtualRow.index}
+										className='absolute left-0 grid w-full border-b border-border transition-colors hover:bg-muted/20 last:border-b-0'
+										style={{
+											gridTemplateColumns: columns.map((column) => column.width ?? '1fr').join(' '),
+											transform: `translateY(${virtualRow.start}px)`,
+										}}>
+										{renderCells(row)}
+									</div>
+								);
+							})}
 						</div>
-					))}
-				</div>
-			)}
-			{enablePagination && !virtualized ? (
-				<div className='flex items-center justify-between border-t border-border px-4 py-3 text-sm text-muted-foreground'>
-					<span>
-						Page {currentPage + 1} of {pageCount}
-					</span>
-					<div className='flex gap-2'>
-						<StorybookButton
-							variant='secondary'
-							size='sm'
-							disabled={currentPage === 0}
-							onClick={() => setPage((value) => Math.max(value - 1, 0))}>
-							Previous
-						</StorybookButton>
-						<StorybookButton
-							variant='secondary'
-							size='sm'
-							disabled={currentPage >= pageCount - 1}
-							onClick={() => setPage((value) => Math.min(value + 1, pageCount - 1))}>
-							Next
-						</StorybookButton>
 					</div>
-				</div>
-			) : null}
+				) : (
+					<div>
+						{pagedData.map((row, index) => (
+							<div
+								key={rowKey(row, index)}
+								className='grid border-b border-border transition-colors hover:bg-muted/20 last:border-b-0'
+								style={{ gridTemplateColumns: columns.map((column) => column.width ?? '1fr').join(' ') }}>
+								{renderCells(row)}
+							</div>
+						))}
+					</div>
+				)}
+				{enablePagination && !virtualized ? (
+					<div className='flex items-center justify-between border-t border-border px-4 py-3 text-sm text-muted-foreground'>
+						<span>
+							Page {currentPage + 1} of {pageCount}
+						</span>
+						<div className='flex gap-2'>
+							<StorybookButton
+								variant='secondary'
+								size='sm'
+								disabled={currentPage === 0}
+								onClick={() => setPage((value) => Math.max(value - 1, 0))}>
+								Previous
+							</StorybookButton>
+							<StorybookButton
+								variant='secondary'
+								size='sm'
+								disabled={currentPage >= pageCount - 1}
+								onClick={() => setPage((value) => Math.min(value + 1, pageCount - 1))}>
+								Next
+							</StorybookButton>
+						</div>
+					</div>
+				) : null}
+			</div>
 		</div>
 	);
 }

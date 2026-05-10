@@ -40,7 +40,10 @@ export function SidebarNav({
 
 	return (
 		<aside
-			className={cn('flex min-h-[420px] flex-col border-r border-border bg-white p-3 transition-all', collapsed ? 'w-[72px]' : 'w-64')}>
+			className={cn(
+				'flex min-h-[420px] flex-col border-r border-border bg-white p-3 transition-all',
+				collapsed ? 'w-[76px]' : 'w-full max-w-64',
+			)}>
 			<div className='mb-4 flex items-center justify-between gap-2'>
 				{collapsed ? null : <div className='text-sm font-semibold'>FlexPrice</div>}
 				{collapsible ? (
@@ -58,7 +61,7 @@ export function SidebarNav({
 							key={item.href}
 							href={item.href}
 							className={cn(
-								'flex h-9 items-center gap-3 rounded-[6px] px-3 text-sm font-medium transition-colors',
+								'flex h-9 items-center gap-3 rounded-[6px] px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
 								active ? 'bg-[#092E44] text-white' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
 								collapsed && 'justify-center px-0',
 							)}

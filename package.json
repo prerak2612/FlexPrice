@@ -10,6 +10,8 @@
     "storybook": "npm run build-storybook && vite preview --outDir storybook-static --host 127.0.0.1 --port 6006",
     "storybook:dev": "HOME=$PWD/.storybook-home STORYBOOK_DISABLE_TELEMETRY=1 storybook dev --port 6006",
     "build-storybook": "HOME=$PWD/.storybook-home STORYBOOK_DISABLE_TELEMETRY=1 storybook build",
+    "lint": "eslint src --ext .ts,.tsx",
+    "typecheck": "tsc --noEmit",
     "format": "prettier --write src",
     "preview": "vite preview",
     "prepare": "husky",

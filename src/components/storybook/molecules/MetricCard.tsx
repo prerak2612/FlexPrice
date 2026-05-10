@@ -19,10 +19,10 @@ export function MetricCard({ label, value, trend, trendDirection = 'neutral', he
 	const TrendIcon = positive ? ArrowUpRight : ArrowDownRight;
 
 	return (
-		<section className='rounded-[6px] border border-border bg-white p-4 shadow-sm'>
+		<section className='min-h-[132px] rounded-[8px] border border-border bg-white p-4 shadow-sm transition-shadow hover:shadow-md'>
 			<div className='text-sm font-medium text-muted-foreground'>{label}</div>
 			<div className='mt-2 flex items-end justify-between gap-3'>
-				<div className='text-2xl font-semibold tracking-normal'>{value}</div>
+				<div className='break-words text-2xl font-semibold tracking-normal'>{value}</div>
 				{trend ? (
 					<div
 						className={cn(

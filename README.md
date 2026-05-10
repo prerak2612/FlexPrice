@@ -4,6 +4,10 @@ This fork documents a focused FlexPrice UI component library built with React, T
 
 The implementation is intentionally scoped to the take-home assignment: a Storybook-ready design system layer under `src/components/storybook`, plus tests and advanced table/filter behavior. Components were built from scratch to match the existing FlexPrice visual language without copying product source files wholesale.
 
+## Assignment Summary
+
+The assignment asks for a hosted Storybook component library extracted from FlexPrice UI patterns. This implementation covers the required 15 components across atoms, molecules, and organisms, uses mock billing/customer/invoice data, and avoids backend requirements for Storybook rendering.
+
 ## Components Implemented
 
 Atoms:
@@ -43,7 +47,13 @@ Challenge C was intentionally not implemented.
 
 ```bash
 npm install
+```
+
+## Storybook Commands
+
+```bash
 npm run storybook
+npm run build-storybook
 ```
 
 Local Storybook runs at:
@@ -57,13 +67,14 @@ http://localhost:6006
 ```bash
 npm run test
 npm run build-storybook
-```
-
-The full app build remains available with:
-
-```bash
 npm run build
 ```
+
+This repository does not define separate `lint` or `typecheck` npm scripts. TypeScript checking runs as part of `npm run build`.
+
+## Test Coverage
+
+The assignment-specific tests cover currency formatting, billing status presentation mapping, tier price calculation, and component rendering with Testing Library.
 
 ## Storybook Deployment
 
